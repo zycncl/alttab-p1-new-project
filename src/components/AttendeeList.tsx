@@ -13,7 +13,12 @@ export function AttendeeList({
   }
 
   return (
-    <div className="table-wrapper">
+    <div
+      className="table-wrapper"
+      role="region"
+      aria-label="Katılımcılar"
+      tabIndex={0}
+    >
       <table>
         <thead>
           <tr>

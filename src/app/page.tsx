@@ -19,7 +19,12 @@ export default async function HomePage() {
       {events.length === 0 ? (
         <p className="empty-state">Henüz etkinlik yok.</p>
       ) : (
-        <div className="table-wrapper">
+        <div
+          className="table-wrapper"
+          role="region"
+          aria-label="Etkinlikler"
+          tabIndex={0}
+        >
           <table>
             <thead>
               <tr>
