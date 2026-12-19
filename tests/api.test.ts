@@ -4,6 +4,7 @@ import { GET as getEvent } from "@/app/api/events/[id]/route";
 import { POST as postRegistration } from "@/app/api/events/[id]/registrations/route";
 import { GET as getEvents, POST as postEvent } from "@/app/api/events/route";
 import { POST as postCheckIn } from "@/app/api/registrations/[id]/check-in/route";
+import { DELETE as deleteRegistration } from "@/app/api/registrations/[id]/route";
 import {
   addAttendee,
   addEvent,
@@ -140,5 +141,42 @@ describe("/api/registrations/[id]/check-in", () => {
   test("POST olmayan kayıtta 404 döndürür", async () => {
     const response = await postCheckIn(postRequest(), context(999));
     expect(response.status).toBe(404);
+  });
+});
+
+describe("/api/registrations/[id]", () => {
+  test("DELETE kaydı iptal eder ve 200 döndürür", async () => {
+    const registration = addAttendee(addEvent().id);
+    const response = await deleteRegistration(
+      new Request(URL, { method: "DELETE" }),
+      context(registration.id),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(registration);
+  });
+
+  test("DELETE check-in yapılmış kayıtta 409 döndürür", async () => {
+    const registration = addAttendee(addEvent().id);
+    await postCheckIn(postRequest(), context(registration.id));
+    const response = await deleteRegistration(
+      new Request(URL, { method: "DELETE" }),
+      context(registration.id),
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      errors: ["Check-in yapılmış kayıt iptal edilemez."],
+    });
+  });
+
+  test("DELETE olmayan kayıtta 404 döndürür", async () => {
+    const response = await deleteRegistration(
+      new Request(URL, { method: "DELETE" }),
+      context(999),
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ errors: ["Kayıt bulunamadı."] });
   });
 });
