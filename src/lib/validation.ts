@@ -7,7 +7,10 @@ export type RawInput = Record<string, unknown>;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export function validateEvent(raw: RawInput): Result<EventInput> {
+export function validateEvent(
+  raw: RawInput,
+  today: string = todayString(),
+): Result<EventInput> {
   const title = toText(raw.title);
   const date = toText(raw.date);
   const location = toText(raw.location);
@@ -15,7 +18,11 @@ export function validateEvent(raw: RawInput): Result<EventInput> {
   const errors: string[] = [];
 
   if (title === "") errors.push("Başlık boş olamaz.");
-  if (!isValidDate(date)) errors.push("Geçerli bir tarih girin.");
+  if (!isValidDate(date)) {
+    errors.push("Geçerli bir tarih girin.");
+  } else if (date < today) {
+    errors.push("Etkinlik tarihi bugünden önce olamaz.");
+  }
   if (location === "") errors.push("Yer boş olamaz.");
   if (!Number.isSafeInteger(capacity) || capacity < 1) {
     errors.push("Kontenjan 1 veya daha büyük bir tam sayı olmalı.");
@@ -54,6 +61,16 @@ function toNumber(value: unknown): number {
   if (typeof value === "number") return value;
   const text = toText(value);
   return text === "" ? NaN : Number(text);
+}
+
+// Bugünün tarihini "YYYY-MM-DD" biçiminde verir (uygulamanın saat dilimi).
+function todayString(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 }
 
 // "2026-02-30" gibi takvimde olmayan günleri de reddeder.
