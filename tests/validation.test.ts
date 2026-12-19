@@ -4,9 +4,12 @@ import { validateEvent, validateRegistration } from "@/lib/validation";
 import { validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
+const PAST_DATE_ERROR = "Etkinlik tarihi bugünden önce olamaz.";
+// Testler gerçek bugüne bağlı kalmasın diye sabit bir "bugün" kullanılır.
+const TODAY = "2030-01-15";
 
 function eventErrors(fields: Record<string, unknown>): string[] {
-  const result = validateEvent({ ...validEvent, ...fields });
+  const result = validateEvent({ ...validEvent, ...fields }, TODAY);
   return result.ok ? [] : result.errors;
 }
 
@@ -17,7 +20,10 @@ function registrationErrors(fields: Record<string, unknown>): string[] {
 
 describe("etkinlik doğrulama", () => {
   test("geçerli etkinlik kabul edilir", () => {
-    expect(validateEvent(validEvent)).toEqual({ ok: true, value: validEvent });
+    expect(validateEvent(validEvent, TODAY)).toEqual({
+      ok: true,
+      value: validEvent,
+    });
   });
 
   test("formdan metin olarak gelen kontenjan sayıya çevrilir", () => {
@@ -44,6 +50,18 @@ describe("etkinlik doğrulama", () => {
       expect(eventErrors({ date })).toEqual(["Geçerli bir tarih girin."]);
     },
   );
+
+  test("bugünden önceki tarih reddedilir", () => {
+    expect(eventErrors({ date: "2030-01-14" })).toEqual([PAST_DATE_ERROR]);
+  });
+
+  test("bugünün tarihi kabul edilir", () => {
+    expect(eventErrors({ date: TODAY })).toEqual([]);
+  });
+
+  test("gelecek tarih kabul edilir", () => {
+    expect(eventErrors({ date: "2030-01-16" })).toEqual([]);
+  });
 
   test("kontenjan 1 olabilir", () => {
     expect(eventErrors({ capacity: 1 })).toEqual([]);
