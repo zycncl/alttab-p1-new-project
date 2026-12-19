@@ -30,7 +30,9 @@ export default async function EventDetailPage({ params }: Props) {
       {summary.available > 0 ? (
         <RegistrationForm eventId={event.id} />
       ) : (
-        <p className="notice">Kontenjan doldu</p>
+        <p className="notice">
+          Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor.
+        </p>
       )}
 
       <h2>Katılımcılar</h2>

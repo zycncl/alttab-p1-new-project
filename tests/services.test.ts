@@ -61,7 +61,9 @@ describe("katılımcı kaydı", () => {
     expect(registerAttendee(event.id, validAttendee)).toEqual({
       ok: false,
       reason: "conflict",
-      errors: ["Kontenjan doldu."],
+      errors: [
+        "Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor.",
+      ],
     });
     expect(unwrap(getEventDetail(event.id)).registrations).toHaveLength(1);
   });
