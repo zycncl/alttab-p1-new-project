@@ -10,6 +10,8 @@ const EVENTS = [
     inDays: 0,
     location: "İstanbul",
     capacity: 20,
+    description:
+      "Üretken yapay zeka araçlarıyla uygulamalı bir gün. Bilgisayarınızı getirmeyi unutmayın.",
     registered: 12,
     checkedIn: 5,
   },
@@ -26,6 +28,8 @@ const EVENTS = [
     inDays: 14,
     location: "İzmir",
     capacity: 30,
+    description:
+      "Veri temizleme ve görselleştirme üzerine örnek vaka çalışmaları.",
     registered: 11,
     checkedIn: 0,
   },

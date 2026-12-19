@@ -33,6 +33,14 @@ export function EventForm() {
           defaultValue={state.values.capacity}
         />
       </label>
+      <label>
+        Açıklama (isteğe bağlı)
+        <textarea
+          name="description"
+          rows={4}
+          defaultValue={state.values.description}
+        />
+      </label>
       <button className="button" disabled={isPending}>
         Etkinliği oluştur
       </button>

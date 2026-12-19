@@ -11,7 +11,7 @@ import type {
 // Tablodaki snake_case sütun adlarını koddaki camelCase adlara çevirir.
 const EVENT_COLUMNS = `
   events.id, events.title, events.date, events.location, events.capacity,
-  events.created_at AS createdAt
+  events.description, events.created_at AS createdAt
 `;
 
 const REGISTRATION_COLUMNS = `
@@ -40,15 +40,17 @@ export function findEventById(id: number): Event | undefined {
 export function insertEvent(input: EventInput): Event {
   return getDb()
     .prepare(
-      `INSERT INTO events (title, date, location, capacity, created_at)
-       VALUES (?, ?, ?, ?, ?)
-       RETURNING id, title, date, location, capacity, created_at AS createdAt`,
+      `INSERT INTO events
+         (title, date, location, capacity, description, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       RETURNING ${EVENT_COLUMNS}`,
     )
     .get(
       input.title,
       input.date,
       input.location,
       input.capacity,
+      input.description,
       new Date().toISOString(),
     ) as Event;
 }
