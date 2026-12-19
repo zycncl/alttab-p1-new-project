@@ -3,7 +3,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { checkIn, createEvent, registerAttendee } from "@/lib/services";
+import {
+  cancelRegistration,
+  checkIn,
+  createEvent,
+  registerAttendee,
+} from "@/lib/services";
 
 export interface FormState {
   errors: string[];
@@ -40,6 +45,14 @@ export async function checkInAction(
   registrationId: number,
 ): Promise<void> {
   checkIn(registrationId);
+  revalidatePath(`/events/${eventId}`);
+}
+
+export async function cancelRegistrationAction(
+  eventId: number,
+  registrationId: number,
+): Promise<void> {
+  cancelRegistration(registrationId);
   revalidatePath(`/events/${eventId}`);
 }
 
