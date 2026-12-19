@@ -1,4 +1,5 @@
 // Etkinlik detayı: bilgiler, özet kartı, kayıt formu ve katılımcı listesi.
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AttendeeList } from "@/components/AttendeeList";
 import { RegistrationForm } from "@/components/RegistrationForm";
@@ -19,11 +20,17 @@ export default async function EventDetailPage({ params }: Props) {
 
   return (
     <>
-      <h1>{event.title}</h1>
-      <p className="muted">
-        {formatDate(event.date)} · {event.location} · Kontenjan:{" "}
-        {event.capacity}
-      </p>
+      <div className="page-header">
+        <Link href="/" className="back-link">
+          ← Tüm etkinlikler
+        </Link>
+        <h1>{event.title}</h1>
+        <ul className="meta">
+          <li>{formatDate(event.date)}</li>
+          <li>{event.location}</li>
+          <li>Kontenjan: {event.capacity}</li>
+        </ul>
+      </div>
       <SummaryCard summary={summary} />
 
       <h2>Katılımcı kaydı</h2>

@@ -9,11 +9,16 @@ export function AttendeeList({
   registrations: Registration[];
 }) {
   if (registrations.length === 0) {
-    return <p className="muted">Henüz kayıtlı katılımcı yok.</p>;
+    return <p className="empty-state">Henüz kayıtlı katılımcı yok.</p>;
   }
 
   return (
-    <div className="table-wrapper">
+    <div
+      className="table-wrapper"
+      role="region"
+      aria-label="Katılımcılar"
+      tabIndex={0}
+    >
       <table>
         <thead>
           <tr>
@@ -40,11 +45,15 @@ export function AttendeeList({
 
 function CheckInCell({ registration }: { registration: Registration }) {
   const { id, eventId, checkedInAt } = registration;
-  if (checkedInAt) return formatTime(checkedInAt);
+  if (checkedInAt) {
+    return (
+      <span className="badge badge-success">{formatTime(checkedInAt)}</span>
+    );
+  }
 
   return (
     <form action={checkInAction.bind(null, eventId, id)}>
-      <button className="button">Check-in yap</button>
+      <button className="button button-small">Check-in yap</button>
     </form>
   );
 }

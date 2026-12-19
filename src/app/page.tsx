@@ -10,11 +10,21 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1>Etkinlikler</h1>
+      <div className="page-header">
+        <h1>Etkinlikler</h1>
+        <p className="muted">
+          Tarihe göre sıralı etkinlikler ve doluluk durumu.
+        </p>
+      </div>
       {events.length === 0 ? (
-        <p className="muted">Henüz etkinlik yok.</p>
+        <p className="empty-state">Henüz etkinlik yok.</p>
       ) : (
-        <div className="table-wrapper">
+        <div
+          className="table-wrapper"
+          role="region"
+          aria-label="Etkinlikler"
+          tabIndex={0}
+        >
           <table>
             <thead>
               <tr>
@@ -33,7 +43,10 @@ export default async function HomePage() {
                   <td>{formatDate(event.date)}</td>
                   <td>{event.location}</td>
                   <td>
-                    {event.registeredCount} / {event.capacity}
+                    <CapacityMeter
+                      registered={event.registeredCount}
+                      capacity={event.capacity}
+                    />
                   </td>
                 </tr>
               ))}
@@ -42,5 +55,28 @@ export default async function HomePage() {
         </div>
       )}
     </>
+  );
+}
+
+function CapacityMeter({
+  registered,
+  capacity,
+}: {
+  registered: number;
+  capacity: number;
+}) {
+  const isFull = registered >= capacity;
+  const percent = Math.min(100, Math.round((registered / capacity) * 100));
+
+  return (
+    <div className={isFull ? "capacity capacity-full" : "capacity"}>
+      <span className="capacity-label">
+        {registered} / {capacity}
+        {isFull && <span className="badge badge-full">Dolu</span>}
+      </span>
+      <span className="capacity-bar" aria-hidden="true">
+        <span style={{ width: `${percent}%` }} />
+      </span>
+    </div>
   );
 }

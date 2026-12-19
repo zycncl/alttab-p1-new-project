@@ -14,12 +14,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="tr">
       <body>
         <header className="site-header">
-          <Link href="/" className="site-title">
-            Etkinlik Kayıt
-          </Link>
-          <Link href="/events/new" className="button">
-            Yeni etkinlik
-          </Link>
+          <div className="site-header-inner">
+            <Link href="/" className="site-title">
+              Etkinlik Kayıt
+            </Link>
+            <Link href="/events/new" className="button">
+              Yeni etkinlik
+            </Link>
+          </div>
         </header>
         <main>{children}</main>
       </body>
