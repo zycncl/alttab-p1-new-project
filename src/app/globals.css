@@ -256,6 +256,10 @@ main {
   box-shadow: var(--shadow);
 }
 
+.table-wrapper:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
