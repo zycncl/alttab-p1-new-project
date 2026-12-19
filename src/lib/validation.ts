@@ -16,7 +16,8 @@ export function validateEvent(
   const date = toText(raw.date);
   const location = toText(raw.location);
   const capacity = toNumber(raw.capacity);
-  const description = toText(raw.description);
+  // Formlar satır sonlarını CRLF gönderir; JSON ile aynı sayılması için LF'ye çevrilir.
+  const description = toText(raw.description).replace(/\r\n?/g, "\n");
   const errors: string[] = [];
 
   if (title === "") errors.push("Başlık boş olamaz.");
@@ -29,7 +30,8 @@ export function validateEvent(
   if (!Number.isSafeInteger(capacity) || capacity < 1) {
     errors.push("Kontenjan 1 veya daha büyük bir tam sayı olmalı.");
   }
-  if (description.length > DESCRIPTION_MAX_LENGTH) {
+  // Emoji gibi karakterler tek karakter sayılsın diye kod noktası sayılır.
+  if ([...description].length > DESCRIPTION_MAX_LENGTH) {
     errors.push("Açıklama en fazla 500 karakter olabilir.");
   }
 

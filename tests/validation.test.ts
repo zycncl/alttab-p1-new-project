@@ -42,6 +42,19 @@ describe("etkinlik doğrulama", () => {
     expect(eventErrors({ description: "a".repeat(500) })).toEqual([]);
   });
 
+  test("formdan gelen CRLF satır sonu tek karakter sayılır ve LF'ye çevrilir", () => {
+    const description = `${"a".repeat(249)}\r\n${"b".repeat(250)}`;
+    const result = validateEvent({ ...validEvent, description }, TODAY);
+    expect(result).toMatchObject({
+      ok: true,
+      value: { description: description.replace("\r\n", "\n") },
+    });
+  });
+
+  test("emoji tek karakter sayılır", () => {
+    expect(eventErrors({ description: "🎉".repeat(500) })).toEqual([]);
+  });
+
   test("500 karakterden uzun açıklama reddedilir", () => {
     expect(eventErrors({ description: "a".repeat(501) })).toEqual([
       DESCRIPTION_ERROR,
