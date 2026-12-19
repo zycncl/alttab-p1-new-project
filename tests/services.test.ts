@@ -1,6 +1,7 @@
 // İş kurallarının testleri: listeleme, kontenjan ve check-in.
 import { describe, expect, test } from "vitest";
 import {
+  cancelRegistration,
   checkIn,
   getEventDetail,
   listEvents,
@@ -100,6 +101,49 @@ describe("check-in", () => {
       registered: 2,
       checkedIn: 1,
       available: 3,
+    });
+  });
+});
+
+describe("kayıt iptali", () => {
+  test("kayıt silinir ve özet sayıları güncellenir", () => {
+    const event = addEvent({ capacity: 2 });
+    const registration = addAttendee(event.id);
+    addAttendee(event.id);
+
+    expect(cancelRegistration(registration.id)).toEqual({
+      ok: true,
+      value: registration,
+    });
+
+    const detail = unwrap(getEventDetail(event.id));
+    expect(detail.registrations).toHaveLength(1);
+    expect(detail.summary).toEqual({
+      registered: 1,
+      checkedIn: 0,
+      available: 1,
+    });
+  });
+
+  test("check-in yapılmış kayıt iptal edilemez", () => {
+    const registration = addAttendee(addEvent().id);
+    unwrap(checkIn(registration.id));
+
+    expect(cancelRegistration(registration.id)).toEqual({
+      ok: false,
+      reason: "conflict",
+      errors: ["Check-in yapılmış kayıt iptal edilemez."],
+    });
+    expect(unwrap(getEventDetail(registration.eventId)).registrations).toEqual([
+      expect.objectContaining({ id: registration.id }),
+    ]);
+  });
+
+  test("olmayan kayıt iptal edilemez", () => {
+    expect(cancelRegistration(999)).toEqual({
+      ok: false,
+      reason: "not_found",
+      errors: ["Kayıt bulunamadı."],
     });
   });
 });
