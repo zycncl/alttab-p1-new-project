@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   cancelRegistration,
   checkIn,
+  createEvent,
   getEventDetail,
   listEvents,
   registerAttendee,
@@ -13,12 +14,37 @@ import {
   unwrap,
   setupTemporaryDatabase,
   validAttendee,
+  validEvent,
 } from "./helpers";
 
 setupTemporaryDatabase();
 
 describe("etkinlikler", () => {
   test("yeni veritabanında etkinlik yoktur", () => {
+    expect(listEvents()).toEqual([]);
+  });
+
+  test("açıklamasız etkinlik boş açıklamayla oluşturulur", () => {
+    const event = addEvent();
+    expect(event.description).toBe("");
+    expect(unwrap(getEventDetail(event.id)).event.description).toBe("");
+  });
+
+  test("açıklamalı etkinlik açıklamasıyla kaydedilir", () => {
+    const event = unwrap(
+      createEvent({ ...validEvent, description: "Tanıtım metni" }),
+    );
+    expect(event.description).toBe("Tanıtım metni");
+    expect(unwrap(getEventDetail(event.id)).event).toEqual(event);
+  });
+
+  test("500 karakterden uzun açıklamayla etkinlik oluşturulmaz", () => {
+    const result = createEvent({ ...validEvent, description: "a".repeat(501) });
+    expect(result).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: ["Açıklama en fazla 500 karakter olabilir."],
+    });
     expect(listEvents()).toEqual([]);
   });
 
@@ -62,9 +88,7 @@ describe("katılımcı kaydı", () => {
     expect(registerAttendee(event.id, validAttendee)).toEqual({
       ok: false,
       reason: "conflict",
-      errors: [
-        "Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor.",
-      ],
+      errors: ["Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor."],
     });
     expect(unwrap(getEventDetail(event.id)).registrations).toHaveLength(1);
   });

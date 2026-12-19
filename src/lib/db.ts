@@ -10,6 +10,7 @@ const CREATE_TABLES = `
     date TEXT NOT NULL,
     location TEXT NOT NULL,
     capacity INTEGER NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
   );
 
@@ -32,8 +33,22 @@ export function getDb(): Database.Database {
     mkdirSync(dirname(path), { recursive: true });
     connection = new Database(path);
     connection.exec(CREATE_TABLES);
+    addMissingColumns(connection);
   }
   return connection;
+}
+
+// CREATE TABLE IF NOT EXISTS var olan tabloya yeni kolon eklemez; eski
+// veritabanı dosyalarındaki eksik kolonlar burada eklenir.
+function addMissingColumns(db: Database.Database): void {
+  const columns = db.prepare("PRAGMA table_info(events)").all() as {
+    name: string;
+  }[];
+  if (!columns.some((column) => column.name === "description")) {
+    db.exec(
+      "ALTER TABLE events ADD COLUMN description TEXT NOT NULL DEFAULT ''",
+    );
+  }
 }
 
 export function closeDb(): void {

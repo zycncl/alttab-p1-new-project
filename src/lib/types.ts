@@ -6,6 +6,7 @@ export interface Event {
   date: string; // "2026-05-20" biçiminde
   location: string;
   capacity: number;
+  description: string; // boş olabilir
   createdAt: string;
 }
 
@@ -37,7 +38,7 @@ export interface EventDetail {
 // Yeni kayıt oluştururken kullanıcıdan alınan, doğrulanmış bilgiler.
 export type EventInput = Pick<
   Event,
-  "title" | "date" | "location" | "capacity"
+  "title" | "date" | "location" | "capacity" | "description"
 >;
 export type RegistrationInput = Pick<Registration, "fullName" | "email">;
 

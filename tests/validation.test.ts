@@ -5,6 +5,7 @@ import { validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
 const PAST_DATE_ERROR = "Etkinlik tarihi bugünden önce olamaz.";
+const DESCRIPTION_ERROR = "Açıklama en fazla 500 karakter olabilir.";
 // Testler gerçek bugüne bağlı kalmasın diye sabit bir "bugün" kullanılır.
 const TODAY = "2030-01-15";
 
@@ -22,8 +23,29 @@ describe("etkinlik doğrulama", () => {
   test("geçerli etkinlik kabul edilir", () => {
     expect(validateEvent(validEvent, TODAY)).toEqual({
       ok: true,
-      value: validEvent,
+      value: { ...validEvent, description: "" },
     });
+  });
+
+  test("açıklama girilirse boşlukları silinerek kabul edilir", () => {
+    const result = validateEvent(
+      { ...validEvent, description: "  Tanıtım  " },
+      TODAY,
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      value: { description: "Tanıtım" },
+    });
+  });
+
+  test("500 karakterlik açıklama kabul edilir", () => {
+    expect(eventErrors({ description: "a".repeat(500) })).toEqual([]);
+  });
+
+  test("500 karakterden uzun açıklama reddedilir", () => {
+    expect(eventErrors({ description: "a".repeat(501) })).toEqual([
+      DESCRIPTION_ERROR,
+    ]);
   });
 
   test("formdan metin olarak gelen kontenjan sayıya çevrilir", () => {
