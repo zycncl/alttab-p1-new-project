@@ -125,7 +125,9 @@ describe("/api/events/[id]/registrations", () => {
     );
 
     expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({ errors: ["Kontenjan doldu."] });
+    expect(await response.json()).toEqual({
+      errors: ["Bu etkinliğin kontenjanı doldu, yeni kayıt alınamıyor."],
+    });
   });
 });
 
